@@ -1,0 +1,60 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+    <title>Online Courses</title>
+</head>
+<body>
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+    <a class="navbar-brand" href="{% url 'onlinecourse:index' %}">OnlineCourse</a>
+    <div class="collapse navbar-collapse">
+        <ul class="navbar-nav ml-auto">
+            {% if user.is_authenticated %}
+                <li class="nav-item"><span class="nav-link text-light">Hello, {{ user.first_name }}</span></li>
+                <li class="nav-item">
+                    <form action="{% url 'onlinecourse:logout' %}" method="post">
+                        {% csrf_token %}
+                        <button class="btn btn-outline-light btn-sm mt-2" type="submit">Logout</button>
+                    </form>
+                </li>
+            {% else %}
+                <li class="nav-item"><a class="nav-link" href="{% url 'onlinecourse:login' %}">Login</a></li>
+                <li class="nav-item"><a class="nav-link" href="{% url 'onlinecourse:registration' %}">Register</a></li>
+            {% endif %}
+        </ul>
+    </div>
+</nav>
+
+<div class="container mt-4">
+    <h2>Available Courses</h2>
+    <div class="row mt-3">
+        {% for course in course_list %}
+        <div class="col-md-4 mb-4">
+            <div class="card h-100">
+                {% if course.image %}
+                <img src="{{ course.image.url }}" class="card-img-top" alt="{{ course.name }}" style="height:180px; object-fit:cover;">
+                {% endif %}
+                <div class="card-body">
+                    <h5 class="card-title">{{ course.name }}</h5>
+                    <p class="card-text text-muted">{{ course.description|truncatechars:100 }}</p>
+                    <p class="text-sm"><strong>Enrolled:</strong> {{ course.total_enrollment }}</p>
+                    <a href="{% url 'onlinecourse:course_details' course.id %}" class="btn btn-primary btn-sm">View Course</a>
+                    {% if course.is_enrolled %}
+                        <span class="badge badge-success ml-2">Enrolled</span>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12"><p>No courses available yet.</p></div>
+        {% endfor %}
+    </div>
+</div>
+
+<script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@4.5.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
